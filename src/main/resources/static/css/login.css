@@ -1,0 +1,14 @@
+body.login { display: grid; place-items: center; min-height: 100vh; background:
+  radial-gradient(900px 500px at 15% 10%, rgba(255,38,63,.16), transparent 60%),
+  radial-gradient(700px 500px at 90% 90%, rgba(181,18,43,.16), transparent 60%), var(--bg); padding: 16px; }
+.login-card { width: min(410px, 100%); background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 34px 30px; box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 0 1px rgba(255,38,63,.06); }
+.login-card .brand { justify-content: center; padding-bottom: 6px; font-size: 22px; }
+.login-card .brand .logo { width: 40px; height: 40px; font-size: 20px; }
+.tag { text-align: center; color: var(--muted); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 24px; }
+.login-card input { width: 100%; }
+.login-card .btn { width: 100%; justify-content: center; margin-top: 18px; padding: 11px; }
+.alert-box { border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
+.alert-box.err { background: rgba(255,38,63,.12); border: 1px solid var(--red); color: #ff8f9d; }
+.alert-box.ok { background: rgba(0,214,155,.1); border: 1px solid var(--ok); color: var(--ok); }
+.foot-note { text-align: center; color: var(--muted); font-size: 11.5px; margin-top: 20px; }
+.status-line { display: flex; justify-content: center; align-items: center; margin-top: 16px; color: var(--muted); font-size: 12px; }

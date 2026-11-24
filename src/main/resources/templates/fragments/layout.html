@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <meta name="refresh-seconds" th:content="${refreshSeconds}">
+  <title th:text="'SentinelX | ' + ${title}">SentinelX</title>
+  <link rel="stylesheet" th:href="@{/css/sentinelx.css}">
+</head>
+<body>
+<aside class="sidebar" th:fragment="sidebar">
+  <div class="brand"><div class="logo">&#9876;</div><div>SENTINELX<small>SOC DASHBOARD</small></div></div>
+  <nav class="nav">
+    <a th:href="@{/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'"><span class="ico">&#9673;</span>Overview</a>
+    <a th:href="@{/alerts}" th:classappend="${active == 'alerts'} ? 'active'"><span class="ico">&#9888;</span>Threat Alerts</a>
+    <a th:href="@{/events}" th:classappend="${active == 'events'} ? 'active'"><span class="ico">&#8801;</span>Event Stream</a>
+    <a th:href="@{/threat-intel}" th:classappend="${active == 'intel'} ? 'active'"><span class="ico">&#9678;</span>Threat Intelligence</a>
+    <a th:href="@{/incidents}" th:classappend="${active == 'incidents'} ? 'active'"><span class="ico">&#9873;</span>Incidents</a>
+    <a th:href="@{/rules}" th:classappend="${active == 'rules'} ? 'active'"><span class="ico">&#9881;</span>Detection Rules</a>
+    <a th:href="@{/analytics}" th:classappend="${active == 'analytics'} ? 'active'"><span class="ico">&#9636;</span>Analytics</a>
+    <a th:if="${isAdmin}" th:href="@{/audit}" th:classappend="${active == 'audit'} ? 'active'"><span class="ico">&#9783;</span>Audit Trail</a>
+    <a th:href="@{/settings}" th:classappend="${active == 'settings'} ? 'active'"><span class="ico">&#9776;</span>Settings</a>
+  </nav>
+  <div class="foot"><span class="live"><span class="dot ok"></span>Simulation mode</span><br>Educational use only</div>
+</aside>
+<header class="topbar" th:fragment="topbar(title, subtitle)">
+  <div class="row">
+    <button class="btn menu-btn sm" type="button" id="menuBtn" aria-label="Toggle navigation">&#9776;</button>
+    <div><h1 th:text="${title}">Title</h1><div class="sub" th:text="${subtitle}"></div></div>
+  </div>
+  <div class="user-chip">
+    <div style="text-align:right"><div th:text="${displayName}">user</div><div class="sub"><span class="badge sev-LOW" th:text="${role}">ROLE</span></div></div>
+    <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(currentUser,0,1))}">U</div>
+    <form th:action="@{/logout}" method="post"><button class="btn sm" type="submit">Sign out</button></form>
+  </div>
+</header>
+<div th:fragment="overlays">
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="modal-bg" id="modalBg"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+</div>
+</body>
+</html>

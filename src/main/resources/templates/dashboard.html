@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Overview')}"></head>
+<body th:attr="data-theme=${theme}">
+<div class="shell">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+  <div class="main">
+    <header th:replace="~{fragments/layout :: topbar('Security Overview','Live status from the SentinelX detection pipeline')}"></header>
+    <main class="content">
+      <div class="sim-banner">Simulation mode: all events are generated locally for training. No real network traffic is monitored.</div>
+      <div class="row" style="margin-bottom:16px">
+        <span class="live"><span class="dot ok" id="liveDot"></span><span id="liveText">Auto-refresh</span></span>
+        <span class="muted mono" id="updated"></span>
+        <span class="spacer"></span>
+        <select id="scenario" aria-label="Simulation scenario"></select>
+        <button class="btn primary" id="genBtn" type="button">Generate simulated events</button>
+        <button class="btn" id="refreshBtn" type="button">&#8635; Refresh</button>
+      </div>
+
+      <section class="grid g-6" id="stats"></section>
+
+      <section class="grid g-2 mt">
+        <div class="card"><h2>Threat activity <span class="muted">last 12 hours</span></h2><div class="chart-box"><canvas id="activityChart"></canvas></div></div>
+        <div class="card"><h2>System status</h2><div id="system">Loading...</div></div>
+      </section>
+
+      <section class="grid g-2 mt">
+        <div class="card"><h2>Recent alerts <a href="/alerts">View all</a></h2><div class="table-wrap" id="recentAlerts"></div></div>
+        <div class="card"><h2>Severity distribution</h2><div class="chart-box"><canvas id="sevChart"></canvas></div></div>
+      </section>
+
+      <section class="grid g-2e mt">
+        <div class="card"><h2>Detection rules <a href="/rules">Manage</a></h2><div class="table-wrap" id="rules"></div></div>
+        <div class="card"><h2>Latest activity</h2><div id="activity"></div></div>
+      </section>
+
+      <section class="card mt"><h2>Recent events <a href="/events">Event stream</a></h2><div class="table-wrap" id="recentEvents"></div></section>
+    </main>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: overlays}"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>

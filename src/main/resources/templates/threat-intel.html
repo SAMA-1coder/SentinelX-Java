@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Threat Intelligence')}"></head>
+<body th:attr="data-theme=${theme}">
+<div class="shell">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+  <div class="main">
+    <header th:replace="~{fragments/layout :: topbar('Threat Intelligence','Suspicious IPs derived from local events')}"></header>
+    <main class="content">
+      <div class="sim-banner" id="notice">Local, simulated intelligence only. Indicators are derived from events stored in this database. No external threat feed is connected and no scanning is performed.</div>
+      <div class="filters"><input id="q" type="search" placeholder="Search IP or country..." aria-label="Search indicators"></div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>IP address</th><th>Country</th><th>Events</th><th>Alerts</th><th>Risk</th><th>Last seen</th><th>Context</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="state"></div>
+      </div>
+    </main>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: overlays}"></div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/threat-intel.js}"></script>
+</body>
+</html>

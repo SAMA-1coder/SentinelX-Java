@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SentinelX | Sign in</title>
+  <link rel="stylesheet" th:href="@{/css/sentinelx.css}">
+  <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body class="login">
+  <main class="login-card">
+    <div class="brand"><div class="logo">&#9876;</div><div>SENTINELX<small>SECURITY OPERATIONS CENTER</small></div></div>
+    <div class="tag">Analyst sign in</div>
+
+    <div class="alert-box err" th:if="${param.error}" role="alert">Invalid username or password. Please try again.</div>
+    <div class="alert-box ok" th:if="${param.logout}" role="status">You have been signed out.</div>
+
+    <form th:action="@{/login}" method="post" autocomplete="on">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" required autofocus autocomplete="username" maxlength="100">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password" maxlength="200">
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+    <div class="status-line"><span class="dot ok"></span>Monitoring simulation online</div>
+    <div class="foot-note">Educational SOC simulation &middot; no external threat feeds</div>
+  </main>
+</body>
+</html>

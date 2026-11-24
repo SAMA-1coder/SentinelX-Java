@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Detection Rules')}"></head>
+<body th:attr="data-theme=${theme}" th:data-admin="${isAdmin}">
+<div class="shell">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+  <div class="main">
+    <header th:replace="~{fragments/layout :: topbar('Detection Rules','Educational simulation rules mapped to MITRE ATT&amp;CK')}"></header>
+    <main class="content">
+      <div class="sim-banner" th:unless="${isAdmin}">You have read-only access. Only administrators can enable, disable or tune rules.</div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Rule</th><th>MITRE ID</th><th>Severity</th><th>Threshold</th><th>Window (min)</th><th>Alerts</th><th>Last triggered</th><th>Enabled</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="state"></div>
+      </div>
+    </main>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: overlays}"></div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/rules.js}"></script>
+</body>
+</html>

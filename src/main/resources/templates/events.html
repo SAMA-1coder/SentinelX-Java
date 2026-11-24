@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Event Stream')}"></head>
+<body th:attr="data-theme=${theme}">
+<div class="shell">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+  <div class="main">
+    <header th:replace="~{fragments/layout :: topbar('Event Stream','Security events stored in the SentinelX database')}"></header>
+    <main class="content">
+      <div class="sim-banner">Events marked SIM are simulated by SentinelX for training. They are saved to the database and evaluated by the detection rules.</div>
+      <div class="filters">
+        <input id="q" type="search" placeholder="Search user, description, IP..." aria-label="Search events">
+        <select id="type" aria-label="Event type"></select>
+        <select id="severity" aria-label="Severity"></select>
+        <input id="ip" type="text" placeholder="Filter by IP" class="mono" aria-label="IP filter">
+        <span class="spacer"></span>
+        <select id="scenario" aria-label="Simulation scenario"></select>
+        <button class="btn primary" id="genBtn" type="button">Generate simulated events</button>
+        <a class="btn" href="/export/events.csv">Export CSV</a>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th class="sortable" data-sort="createdAt">Time</th><th class="sortable" data-sort="eventType">Type</th><th class="sortable" data-sort="severity">Severity</th>
+              <th class="sortable" data-sort="sourceIp">Source IP</th><th class="sortable" data-sort="username">User</th><th class="sortable" data-sort="country">Country</th><th>Description</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="state"></div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </main>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: overlays}"></div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/events.js}"></script>
+</body>
+</html>

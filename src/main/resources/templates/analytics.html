@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Analytics')}"></head>
+<body th:attr="data-theme=${theme}">
+<div class="shell">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+  <div class="main">
+    <header th:replace="~{fragments/layout :: topbar('Analytics','Trends across events, alerts and incidents')}"></header>
+    <main class="content">
+      <div class="filters">
+        <label for="from" style="margin:0;align-self:center">From</label><input id="from" type="date">
+        <label for="to" style="margin:0;align-self:center">To</label><input id="to" type="date">
+        <button class="btn primary" id="apply" type="button">Apply</button>
+        <button class="btn" id="reset" type="button">Last 7 days</button>
+        <span class="muted mono" id="summary" style="align-self:center"></span>
+      </div>
+      <div class="grid g-2e">
+        <div class="card"><h2>Events over time</h2><div class="chart-box"><canvas id="cTime"></canvas></div></div>
+        <div class="card"><h2>Alerts by severity</h2><div class="chart-box"><canvas id="cSev"></canvas></div></div>
+        <div class="card"><h2>Events by category</h2><div class="chart-box"><canvas id="cCat"></canvas></div></div>
+        <div class="card"><h2>Open vs resolved alerts</h2><div class="chart-box"><canvas id="cOpen"></canvas></div></div>
+        <div class="card"><h2>Rule activity</h2><div class="chart-box"><canvas id="cRule"></canvas></div></div>
+        <div class="card"><h2>Incident statistics</h2><div class="chart-box"><canvas id="cInc"></canvas></div></div>
+      </div>
+      <div id="state"></div>
+    </main>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: overlays}"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/analytics.js}"></script>
+</body>
+</html>

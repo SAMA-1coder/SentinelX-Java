@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Incidents')}"></head>
+<body th:attr="data-theme=${theme}">
+<div class="shell">
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+  <div class="main">
+    <header th:replace="~{fragments/layout :: topbar('Incidents','Track and resolve security incidents')}"></header>
+    <main class="content">
+      <div class="filters">
+        <input id="q" type="search" placeholder="Search incidents..." aria-label="Search incidents">
+        <select id="severity" aria-label="Severity"></select>
+        <select id="status" aria-label="Status"></select>
+        <span class="spacer"></span>
+        <a class="btn" href="/export/incidents.csv">Export CSV</a>
+        <button class="btn primary" id="newBtn" type="button">+ New incident</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Title</th><th>Severity</th><th>Status</th><th>Assigned to</th><th>Created</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="state"></div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </main>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: overlays}"></div>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/incidents.js}"></script>
+</body>
+</html>

@@ -25,7 +25,30 @@
     } catch (e) { SX.closeModal(); SX.toast(e.message, 'error'); }
   }
 
+  async function loadBlocked() {
+    if (!$('blockedCard')) return;
+    try {
+      const list = await SX.api('/api/blocked-ips');
+      $('blkRows').innerHTML = list.map(b => '<tr><td class="mono">' + SX.esc(b.ipAddress) + '</td><td class="muted">' + SX.esc(b.reason || '-') + '</td><td>' + SX.esc(b.blockedBy) +
+        '</td><td class="muted">' + SX.time(b.createdAt) + '</td><td>' + (b.expiresAt ? SX.time(b.expiresAt) : '<span class="badge sev-CRITICAL">PERMANENT</span>') +
+        '</td><td><button class="btn sm" data-unblock="' + b.id + '">Unblock</button></td></tr>').join('');
+      $('blkState').innerHTML = list.length ? '' : SX.empty('No IP addresses are blocked.', '&#10003;');
+      document.querySelectorAll('[data-unblock]').forEach(btn => btn.onclick = async () => {
+        try { await SX.api('/api/blocked-ips/' + btn.dataset.unblock + '/unblock', { method: 'POST' }); SX.toast('IP unblocked'); loadBlocked(); }
+        catch (e) { SX.toast(e.message, 'error'); }
+      });
+    } catch (e) { $('blkState').innerHTML = SX.empty(e.message, '!'); }
+  }
+  window.SX_onLiveAction = () => { load(); loadBlocked(); };
+
   document.addEventListener('DOMContentLoaded', () => {
+    loadBlocked();
+    if ($('blkBtn')) $('blkBtn').onclick = async () => {
+      try {
+        await SX.api('/api/blocked-ips', { method: 'POST', body: { ip: $('blkIp').value.trim(), minutes: parseInt($('blkMin').value, 10) } });
+        SX.toast('IP blocked'); $('blkIp').value = ''; loadBlocked();
+      } catch (e) { SX.toast(e.message, 'error'); }
+    };
     const ip = new URLSearchParams(location.search).get('ip');
     if (ip) $('q').value = ip;
     $('q').oninput = SX.debounce(load);

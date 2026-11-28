@@ -23,6 +23,14 @@ public class Alert {
     @Column(name = "updated_at") private LocalDateTime updatedAt;
     @Column(name = "assigned_to") private String assignedTo;
     @Column(name = "entity_key") private String entityKey;
+    /** true when the alert was raised from real (non-simulated) events. */
+    @Column(nullable = false) private boolean live;
+    /** Admin response: IGNORED, BLOCKED or WATCHING. */
+    @Column(name = "response_action") private String responseAction;
+    @Column(name = "response_by") private String responseBy;
+    @Column(name = "response_at") private LocalDateTime responseAt;
+    /** Event count when the admin chose WATCHING; the popup returns when more attempts arrive. */
+    @Column(name = "response_event_count") private Integer responseEventCount;
     @PrePersist void pre() { if (createdAt == null) createdAt = LocalDateTime.now(); updatedAt = createdAt; }
     @PreUpdate void upd() { updatedAt = LocalDateTime.now(); }
 }

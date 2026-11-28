@@ -101,6 +101,18 @@ tr.click { cursor: pointer; }
 .kv dt { color: var(--muted); } .kv dd { margin: 0; word-break: break-word; }
 .sim-banner { border: 1px dashed var(--warn); color: var(--warn); background: rgba(255,179,71,.06); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; margin-bottom: 16px; }
 
+/* Live attack popup (admins) */
+.live-bg { position: fixed; inset: 0; background: rgba(0,0,0,.78); display: none; align-items: center; justify-content: center; z-index: 150; padding: 16px; }
+.live-bg.open { display: flex; }
+.live-modal { background: var(--card); border: 1px solid var(--red); border-radius: 12px; width: min(720px, 100%); max-height: 92vh; overflow: auto; padding: 22px; animation: livepulse 2s infinite; }
+.live-modal h3 { margin: 6px 0 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.live-head { color: var(--red); font-family: var(--mono); font-weight: 700; letter-spacing: .1em; font-size: 13px; display: flex; align-items: center; }
+.live-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.live-block { display: inline-flex; gap: 6px; align-items: center; }
+@keyframes livepulse { 0%, 100% { box-shadow: 0 0 0 1px rgba(255,38,63,.3), 0 0 26px rgba(255,38,63,.25); } 50% { box-shadow: 0 0 0 1px rgba(255,38,63,.6), 0 0 48px rgba(255,38,63,.5); } }
+.badge.live { color: #fff; border-color: var(--red); background: var(--red); font-size: 10px; }
+.badge.resp { color: var(--muted); border-color: var(--border); font-size: 10px; }
+
 /* Modal + toast */
 .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
 .modal-bg.open { display: flex; }

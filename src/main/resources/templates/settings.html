@@ -12,6 +12,7 @@
           <h2>Profile and preferences</h2>
           <dl class="kv" id="profile"></dl>
           <label for="displayName">Display name</label><input id="displayName" maxlength="100" style="width:100%">
+          <label for="email">Email (used for forgot username / password)</label><input id="email" type="email" maxlength="190" style="width:100%" autocomplete="email">
           <label for="refresh">Dashboard auto-refresh (seconds, 2-300)</label><input id="refresh" type="number" min="2" max="300" style="width:120px">
           <label for="theme">Theme</label>
           <select id="theme"><option value="dark">Dark (default)</option><option value="midnight">Midnight</option><option value="crimson">Crimson</option></select>
@@ -19,6 +20,11 @@
           <div class="row mt"><button class="btn primary" id="save" type="button">Save settings</button></div>
         </div>
         <div class="card"><h2>System</h2><dl class="kv" id="system"></dl></div>
+      </div>
+      <div class="card mt" th:if="${isAdmin}" id="mailCard">
+        <h2>Email delivery <span class="muted" id="mailMode"></span></h2>
+        <div class="sim-banner" id="mailHelp">Real email needs SMTP settings in config/sentinelx-local.properties (see README). Until then, recovery emails appear here so the flow can be demonstrated. Only administrators can see this mailbox.</div>
+        <div id="mailList"></div>
       </div>
     </main>
   </div>

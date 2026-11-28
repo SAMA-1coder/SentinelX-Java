@@ -7,7 +7,7 @@
   <div class="main">
     <header th:replace="~{fragments/layout :: topbar('Event Stream','Security events stored in the SentinelX database')}"></header>
     <main class="content">
-      <div class="sim-banner">Events marked SIM are simulated by SentinelX for training. They are saved to the database and evaluated by the detection rules.</div>
+      <div class="sim-banner">Events marked LIVE are real sign-in attempts on SentinelX and the demo portal. Events marked SIM are simulated for training. Both are saved to the database and checked by the detection rules.</div>
       <div class="filters">
         <input id="q" type="search" placeholder="Search user, description, IP..." aria-label="Search events">
         <select id="type" aria-label="Event type"></select>

@@ -13,8 +13,22 @@ public final class Constants {
     public static final String UNAUTHORIZED_ACCESS = "UNAUTHORIZED_ACCESS";
     public static final String SUSPICIOUS_NETWORK = "SUSPICIOUS_NETWORK_ACTIVITY";
 
+    public static final String FAILED_PASSWORD_RESET = "FAILED_PASSWORD_RESET";
+
+    /** Types the simulator can generate. */
     public static final List<String> EVENT_TYPES = List.of(FAILED_LOGIN, SUCCESSFUL_LOGIN, FIREWALL_BLOCKED,
             SUSPICIOUS_ENDPOINT, UNAUTHORIZED_ACCESS, SUSPICIOUS_NETWORK);
+    /** Every type that can appear in the event stream (simulated or live). */
+    public static final List<String> ALL_EVENT_TYPES = List.of(FAILED_LOGIN, SUCCESSFUL_LOGIN, FIREWALL_BLOCKED,
+            SUSPICIOUS_ENDPOINT, UNAUTHORIZED_ACCESS, SUSPICIOUS_NETWORK, FAILED_PASSWORD_RESET);
+
+    /** Login realms watched by live monitoring. */
+    public static final String REALM_SOC = "SOC";
+    public static final String REALM_PORTAL = "PORTAL";
+
+    public static final String RESPONSE_IGNORED = "IGNORED";
+    public static final String RESPONSE_BLOCKED = "BLOCKED";
+    public static final String RESPONSE_WATCHING = "WATCHING";
     public static final List<String> SEVERITIES = List.of("LOW", "MEDIUM", "HIGH", "CRITICAL");
 
     public static final String OPEN = "OPEN";

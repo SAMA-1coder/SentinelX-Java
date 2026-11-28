@@ -1,0 +1,31 @@
+/* Nimbus Corp demo portal: deliberately looks like an ordinary company website, not like SentinelX */
+:root { --blue: #1f5fbf; --blue2: #174a96; --ink: #1d2433; --muted: #5d6677; --line: #dfe3ea; --bg: #f4f6fa; --ok: #1e8a5a; --err: #c62a3a; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); }
+.pbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+.plogo { font-weight: 700; font-size: 18px; color: var(--blue); letter-spacing: .02em; }
+.plogo span { color: var(--ink); font-weight: 500; }
+.pmon { font-size: 12px; color: var(--muted); }
+.pmon b { color: var(--ok); }
+.pwrap { min-height: calc(100vh - 60px); display: grid; place-items: center; padding: 24px 16px; }
+.pcard { background: #fff; border: 1px solid var(--line); border-radius: 12px; width: min(400px, 100%); padding: 30px 28px; box-shadow: 0 10px 30px rgba(20, 40, 80, .08); }
+.pcard h1 { margin: 0 0 4px; font-size: 22px; }
+.pcard p.sub { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+.pcard label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 5px; }
+.pcard input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.pcard input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31, 95, 191, .15); }
+.pbtn { width: 100%; margin-top: 18px; padding: 11px; border: 0; border-radius: 8px; background: var(--blue); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.pbtn:hover { background: var(--blue2); }
+.plinks { display: flex; justify-content: space-between; margin-top: 14px; font-size: 13px; }
+.plinks a, .pcard a { color: var(--blue); text-decoration: none; }
+.plinks a:hover { text-decoration: underline; }
+.pmsg { border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+.pmsg.err { background: #fdecee; color: var(--err); border: 1px solid #f5c2c7; }
+.pmsg.ok { background: #e8f6ef; color: var(--ok); border: 1px solid #b9e3cc; }
+.pnote { margin-top: 18px; font-size: 12px; color: var(--muted); text-align: center; }
+.phome { width: min(760px, 100%); }
+.pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+.ptile { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.ptile b { display: block; margin-bottom: 4px; }
+.ptile span { color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { .pgrid { grid-template-columns: 1fr; } }

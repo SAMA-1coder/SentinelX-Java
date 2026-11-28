@@ -27,13 +27,94 @@ public class AlertService {
     private final SecurityEventRepository events;
     private final AuditService audit;
 
+    private final BlockedIpService blocks;
+
     public AlertService(AlertRepository alerts, AlertNoteRepository notes, AlertEventRepository alertEvents,
-                        SecurityEventRepository events, AuditService audit) {
+                        SecurityEventRepository events, AuditService audit, BlockedIpService blocks) {
         this.alerts = alerts;
         this.notes = notes;
         this.alertEvents = alertEvents;
         this.events = events;
         this.audit = audit;
+        this.blocks = blocks;
+    }
+
+    /**
+     * Live alerts that need an admin decision: never answered, or being watched and new attempts have arrived.
+     */
+    public Map<String, Object> pendingLive(String yourIp) {
+        List<Map<String, Object>> list = new java.util.ArrayList<>();
+        for (Alert a : alerts.findByLiveTrueAndStatusNotOrderByCreatedAtDesc(RESOLVED)) {
+            boolean watching = RESPONSE_WATCHING.equals(a.getResponseAction());
+            int base = a.getResponseEventCount() == null ? 0 : a.getResponseEventCount();
+            if (a.getResponseAction() != null && !(watching && a.getEventCount() > base)) continue;
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", a.getId());
+            m.put("title", a.getTitle());
+            m.put("severity", a.getSeverity());
+            m.put("mitreId", a.getMitreId());
+            m.put("sourceIp", a.getSourceIp());
+            m.put("username", a.getUsername());
+            m.put("eventCount", a.getEventCount());
+            m.put("createdAt", a.getCreatedAt());
+            m.put("updatedAt", a.getUpdatedAt());
+            m.put("description", a.getDescription());
+            m.put("watching", watching);
+            m.put("newSinceWatch", watching ? a.getEventCount() - base : 0);
+            list.add(m);
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("yourIp", yourIp);
+        out.put("alerts", list);
+        return out;
+    }
+
+    /** Admin response to an alert: IGNORE (false positive), BLOCK the source IP, or WATCH for more attempts. */
+    @Transactional
+    public Alert respond(Long id, String action, Integer minutes) {
+        Alert a = get(id);
+        if (RESOLVED.equals(a.getStatus())) throw new BadRequestException("This alert is already resolved");
+        String act = action == null ? "" : action.trim().toUpperCase();
+        String user = AuditService.currentUsername();
+        LocalDateTime now = LocalDateTime.now();
+        if (a.getAcknowledgedAt() == null) a.setAcknowledgedAt(now);
+        String note;
+        switch (act) {
+            case "IGNORE" -> {
+                a.setResponseAction(RESPONSE_IGNORED);
+                a.setStatus(RESOLVED);
+                a.setResolvedAt(now);
+                note = "Ignored as a false positive by " + user + ".";
+                audit.log("ALERT_IGNORED", "Alert #" + id + " ignored (false positive)");
+            }
+            case "BLOCK" -> {
+                if (a.getSourceIp() == null || a.getSourceIp().isBlank()) throw new BadRequestException("This alert has no source IP to block");
+                var b = blocks.block(a.getSourceIp(), minutes, "Alert #" + id + ": " + a.getTitle(), id);
+                a.setResponseAction(RESPONSE_BLOCKED);
+                a.setStatus(RESOLVED);
+                a.setResolvedAt(now);
+                note = "Source IP " + a.getSourceIp() + " blocked " + (b.getExpiresAt() == null ? "permanently" : "until " + b.getExpiresAt().withNano(0)) + " by " + user + ".";
+                audit.log("ALERT_CONTAINED", "Alert #" + id + ": source IP " + a.getSourceIp() + " blocked");
+            }
+            case "WATCH" -> {
+                a.setResponseAction(RESPONSE_WATCHING);
+                a.setResponseEventCount(a.getEventCount());
+                a.setStatus(INVESTIGATING);
+                a.setAssignedTo(user);
+                note = "Watching for more attempts (" + a.getEventCount() + " so far). The admin will be alerted again if they continue.";
+                audit.log("ALERT_WATCHED", "Alert #" + id + " set to watch for more attempts");
+            }
+            default -> throw new BadRequestException("Action must be IGNORE, BLOCK or WATCH");
+        }
+        a.setResponseBy(user);
+        a.setResponseAt(now);
+        a = alerts.save(a);
+        AlertNote n = new AlertNote();
+        n.setAlertId(id);
+        n.setAuthor(user);
+        n.setNote(note);
+        notes.save(n);
+        return a;
     }
 
     public Page<Alert> search(String severity, String status, String q, int page, int size) {

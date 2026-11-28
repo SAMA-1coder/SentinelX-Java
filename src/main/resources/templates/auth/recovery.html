@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${siteName} + ' | Account recovery'">Account recovery</title>
+  <th:block th:if="${portal}"><link rel="stylesheet" th:href="@{/css/portal.css}"></th:block>
+  <th:block th:unless="${portal}"><link rel="stylesheet" th:href="@{/css/sentinelx.css}"><link rel="stylesheet" th:href="@{/css/login.css}"></th:block>
+</head>
+<body th:class="${portal} ? '' : 'login'">
+<header class="pbar" th:if="${portal}">
+  <div class="plogo">NIMBUS <span>Corp</span></div>
+  <div class="pmon">Demo website &middot; protected by <b>SentinelX</b> live monitoring</div>
+</header>
+<main th:class="${portal} ? 'pwrap' : ''">
+  <div th:class="${portal} ? 'pcard' : 'login-card'">
+    <div class="brand" th:unless="${portal}"><div class="logo">&#9876;</div><div>SENTINELX<small>SECURITY OPERATIONS CENTER</small></div></div>
+
+    <!-- Forgot username -->
+    <th:block th:if="${mode == 'USERNAME'}">
+      <h1 th:if="${portal}">Forgot username</h1>
+      <div class="tag" th:unless="${portal}">Forgot username</div>
+      <p th:class="${portal} ? 'sub' : 'foot-note'" style="text-align:left">Enter the email address on your account. We will email you your username.</p>
+      <div th:if="${param.sent}" th:class="${portal} ? 'pmsg ok' : 'alert-box ok'" role="status">If an account uses that email, we have sent its username there. Check your inbox and spam folder.</div>
+      <form th:action="@{/forgot/username}" method="post">
+        <input type="hidden" name="realm" th:value="${realm}">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" required maxlength="190" autocomplete="email" autofocus>
+        <button type="submit" th:class="${portal} ? 'pbtn' : 'btn primary'">Email my username</button>
+      </form>
+    </th:block>
+
+    <!-- Forgot password: request a code -->
+    <th:block th:if="${mode == 'PASSWORD'}">
+      <h1 th:if="${portal}">Forgot password</h1>
+      <div class="tag" th:unless="${portal}">Forgot password</div>
+      <p th:class="${portal} ? 'sub' : 'foot-note'" style="text-align:left">Enter your username or email. We will email you a 6-digit code to reset your password.</p>
+      <form th:action="@{/forgot/password}" method="post">
+        <input type="hidden" name="realm" th:value="${realm}">
+        <label for="identifier">Username or email</label>
+        <input id="identifier" name="identifier" type="text" required maxlength="190" autocomplete="username" autofocus>
+        <button type="submit" th:class="${portal} ? 'pbtn' : 'btn primary'">Send reset code</button>
+      </form>
+    </th:block>
+
+    <!-- Enter code + new password -->
+    <th:block th:if="${mode == 'RESET'}">
+      <h1 th:if="${portal}">Reset your password</h1>
+      <div class="tag" th:unless="${portal}">Reset your password</div>
+      <div th:class="${portal} ? 'pmsg ok' : 'alert-box ok'" role="status">If the account exists and has an email address, we have sent it a 6-digit code. The code expires in 15 minutes.</div>
+      <div th:if="${param.error != null and param.error[0] == 'invalid'}" th:class="${portal} ? 'pmsg err' : 'alert-box err'" role="alert">That code is wrong, expired or already used. After 5 wrong tries you need to request a new code.</div>
+      <div th:if="${param.error != null and param.error[0] == 'mismatch'}" th:class="${portal} ? 'pmsg err' : 'alert-box err'" role="alert">The two passwords do not match.</div>
+      <div th:if="${param.error != null and param.error[0] == 'weak'}" th:class="${portal} ? 'pmsg err' : 'alert-box err'" role="alert">Use at least 8 characters, with both letters and numbers.</div>
+      <form th:action="@{/forgot/reset}" method="post" autocomplete="off">
+        <input type="hidden" name="realm" th:value="${realm}">
+        <input type="hidden" name="rid" th:value="${rid}">
+        <label for="code">6-digit code</label>
+        <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" autofocus>
+        <label for="password">New password</label>
+        <input id="password" name="password" type="password" required minlength="8" maxlength="200" autocomplete="new-password">
+        <label for="confirm">Confirm new password</label>
+        <input id="confirm" name="confirm" type="password" required minlength="8" maxlength="200" autocomplete="new-password">
+        <button type="submit" th:class="${portal} ? 'pbtn' : 'btn primary'">Change password</button>
+      </form>
+      <p th:class="${portal} ? 'pnote' : 'foot-note'"><a th:href="@{/forgot/password(realm=${realm})}">Did not get a code? Request a new one</a></p>
+    </th:block>
+
+    <div th:class="${portal} ? 'plinks' : 'status-line'">
+      <a th:href="@{${loginUrl}}">&larr; Back to sign in</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

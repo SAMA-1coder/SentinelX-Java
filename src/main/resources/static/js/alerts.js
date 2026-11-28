@@ -7,7 +7,7 @@
     $('state').innerHTML = SX.loading();
     try {
       const d = await SX.api('/api/alerts?' + SX.qs({ q: $('q').value, severity: $('severity').value, status: $('status').value, page: st.page, size: 15 }));
-      $('rows').innerHTML = d.items.map(a => '<tr class="click" data-id="' + a.id + '"><td class="mono">#' + a.id + '</td><td>' + SX.esc(a.title) + '</td><td>' + SX.sev(a.severity) + '</td><td>' + SX.status(a.status) +
+      $('rows').innerHTML = d.items.map(a => '<tr class="click" data-id="' + a.id + '"><td class="mono">#' + a.id + '</td><td>' + SX.esc(a.title) + (a.live ? ' <span class="badge live">LIVE</span>' : '') + (a.responseAction ? ' <span class="badge resp">' + SX.esc(a.responseAction) + '</span>' : '') + '</td><td>' + SX.sev(a.severity) + '</td><td>' + SX.status(a.status) +
         '</td><td class="mono">' + SX.esc(a.sourceIp || '-') + '</td><td class="mono">' + SX.esc(a.mitreId) + '</td><td class="mono">' + a.eventCount + '</td><td class="muted">' + SX.time(a.createdAt) + '</td></tr>').join('');
       $('state').innerHTML = d.items.length ? '' : SX.empty('No alerts match. Generate simulated events to trigger detections.', '&#9888;');
       SX.pager($('pager'), d, p => { st.page = p; load(); });
@@ -25,7 +25,7 @@
       SX.openModal('<h3>Alert #' + a.id + ' ' + SX.sev(a.severity) + '<button class="x" onclick="SX.closeModal()" aria-label="Close">&times;</button></h3>' +
         '<dl class="kv"><dt>Title</dt><dd>' + SX.esc(a.title) + '</dd><dt>Status</dt><dd>' + SX.status(a.status) + '</dd><dt>Source IP</dt><dd class="mono">' + SX.esc(a.sourceIp || '-') + '</dd>' +
         '<dt>MITRE ATT&amp;CK</dt><dd class="mono">' + SX.esc(a.mitreId) + '</dd><dt>Created</dt><dd>' + SX.time(a.createdAt) + '</dd><dt>Acknowledged</dt><dd>' + SX.time(a.acknowledgedAt) +
-        '</dd><dt>Resolved</dt><dd>' + SX.time(a.resolvedAt) + '</dd><dt>Assigned to</dt><dd>' + SX.esc(a.assignedTo || '-') + '</dd><dt>Description</dt><dd>' + SX.esc(a.description) + '</dd></dl>' +
+        '</dd><dt>Origin</dt><dd>' + (a.live ? '<span class="badge live">LIVE</span> real activity' : '<span class="badge sim">SIM</span> simulated') + '</dd><dt>Admin response</dt><dd>' + SX.esc(a.responseAction ? a.responseAction + ' by ' + a.responseBy : '-') + '</dd><dt>Resolved</dt><dd>' + SX.time(a.resolvedAt) + '</dd><dt>Assigned to</dt><dd>' + SX.esc(a.assignedTo || '-') + '</dd><dt>Description</dt><dd>' + SX.esc(a.description) + '</dd></dl>' +
         '<div class="row mt">' + d.allowedTransitions.map(t => '<button class="btn ' + (t === 'RESOLVED' ? 'primary' : '') + ' sm" data-t="' + t + '">' + LABEL[t] + '</button>').join('') +
         '<span class="spacer"></span><button class="btn sm" id="mkInc">Create incident</button></div>' +
         '<h2 class="mt muted" style="font-size:12px">ASSOCIATED EVENTS (' + d.events.length + ')</h2>' + evs +

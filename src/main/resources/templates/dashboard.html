@@ -7,7 +7,7 @@
   <div class="main">
     <header th:replace="~{fragments/layout :: topbar('Security Overview','Live status from the SentinelX detection pipeline')}"></header>
     <main class="content">
-      <div class="sim-banner">Simulation mode: all events are generated locally for training. No real network traffic is monitored.</div>
+      <div class="sim-banner">LIVE events are real sign-in attempts on SentinelX and the demo portal (/portal). SIM events are generated for training. No other network traffic is monitored.</div>
       <div class="row" style="margin-bottom:16px">
         <span class="live"><span class="dot ok" id="liveDot"></span><span id="liveText">Auto-refresh</span></span>
         <span class="muted mono" id="updated"></span>

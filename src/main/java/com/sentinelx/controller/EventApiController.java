@@ -38,7 +38,7 @@ public class EventApiController {
 
     @GetMapping("/meta")
     public Map<String, Object> meta() {
-        return Map.of("types", Constants.EVENT_TYPES, "severities", Constants.SEVERITIES, "scenarios", EventService.SCENARIOS);
+        return Map.of("types", Constants.ALL_EVENT_TYPES, "severities", Constants.SEVERITIES, "scenarios", EventService.SCENARIOS);
     }
 
     @PostMapping("/generate")

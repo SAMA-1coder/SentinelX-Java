@@ -23,7 +23,7 @@
     <a th:if="${isAdmin}" th:href="@{/audit}" th:classappend="${active == 'audit'} ? 'active'"><span class="ico">&#9783;</span>Audit Trail</a>
     <a th:href="@{/settings}" th:classappend="${active == 'settings'} ? 'active'"><span class="ico">&#9776;</span>Settings</a>
   </nav>
-  <div class="foot"><span class="live"><span class="dot ok"></span>Simulation mode</span><br>Educational use only</div>
+  <div class="foot"><span class="live"><span class="dot ok"></span>Live monitoring on</span><br><a th:href="@{/portal}" target="_blank" rel="noopener">Demo portal</a></div>
 </aside>
 <header class="topbar" th:fragment="topbar(title, subtitle)">
   <div class="row">
@@ -39,6 +39,8 @@
 <div th:fragment="overlays">
   <div class="toasts" id="toasts" aria-live="polite"></div>
   <div class="modal-bg" id="modalBg"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+  <div class="live-bg" id="liveBg" role="alertdialog" aria-modal="true" aria-live="assertive"><div class="live-modal" id="liveModal"></div></div>
+  <script th:if="${isAdmin}" th:src="@{/js/live-alerts.js}" defer></script>
 </div>
 </body>
 </html>

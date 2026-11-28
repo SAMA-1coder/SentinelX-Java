@@ -7,7 +7,7 @@
   <div class="main">
     <header th:replace="~{fragments/layout :: topbar('Threat Intelligence','Suspicious IPs derived from local events')}"></header>
     <main class="content">
-      <div class="sim-banner" id="notice">Local, simulated intelligence only. Indicators are derived from events stored in this database. No external threat feed is connected and no scanning is performed.</div>
+      <div class="sim-banner" id="notice">Local intelligence only. Indicators come from events stored in this database: simulated events and LIVE sign-in attempts on the websites we monitor. No external threat feed is connected and no scanning is performed.</div>
       <div class="filters"><input id="q" type="search" placeholder="Search IP or country..." aria-label="Search indicators"></div>
       <div class="card">
         <div class="table-wrap">
@@ -17,6 +17,16 @@
           </table>
         </div>
         <div id="state"></div>
+      </div>
+      <div class="card mt" th:if="${isAdmin}" id="blockedCard">
+        <h2>Blocked IPs <span class="muted">admin only</span></h2>
+        <div class="filters">
+          <input id="blkIp" class="mono" type="text" placeholder="IP address to block" maxlength="64" aria-label="IP address to block">
+          <select id="blkMin" aria-label="Block duration"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="1440">24 hours</option><option value="0">Permanent</option></select>
+          <button class="btn primary" id="blkBtn" type="button">Block IP</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>IP address</th><th>Reason</th><th>Blocked by</th><th>Since</th><th>Until</th><th></th></tr></thead><tbody id="blkRows"></tbody></table></div>
+        <div id="blkState"></div>
       </div>
     </main>
   </div>

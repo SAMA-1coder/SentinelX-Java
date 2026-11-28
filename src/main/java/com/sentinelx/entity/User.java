@@ -17,5 +17,6 @@ public class User {
     @Column(name = "last_login_at") private LocalDateTime lastLoginAt;
     @Column(name = "refresh_interval_seconds", nullable = false) private int refreshIntervalSeconds = 5;
     @Column(nullable = false) private String theme = "dark";
+    @Column(unique = true, length = 190) private String email;
     @PrePersist void pre() { if (createdAt == null) createdAt = LocalDateTime.now(); }
 }

@@ -1,6 +1,6 @@
 # SentinelX - SOC Dashboard (Java / Spring Boot)
 
-SentinelX is an **educational Security Operations Center simulation**: it generates clearly-labelled simulated security events, stores them in MySQL, runs a rule-based detection engine over them, and lets analysts triage alerts, manage incidents and review analytics. It does **not** monitor real traffic, connect to external threat-intelligence feeds, or scan anything.
+SentinelX is an **educational Security Operations Center simulation**: it generates clearly-labelled simulated security events, stores them in MySQL, runs a rule-based detection engine over them, and lets analysts triage alerts, manage incidents and review analytics. It also **monitors real sign-in attempts live** on websites it owns: the SentinelX login page and a demo company website (`/portal`). It does not monitor anyone else's traffic, connect to external threat-intelligence feeds, or scan anything.
 
 ## Stack
 Java 17 or newer (tested on Java 17 and Java 21; `build.gradle` is currently set to 21 - change `JavaLanguageVersion.of(21)` to `17` if you only have JDK 17) - Spring Boot 4.1.2 (MVC, Security, Data JPA) - MySQL 8 - Flyway - Thymeleaf - HTML/CSS/JS - Chart.js - Gradle.
@@ -46,6 +46,46 @@ cd F:\A_new_JAVA_PROJ\SentinelX-Java
 .\gradlew.bat bootRun
 ```
 Open http://localhost:8080 and sign in with the `admin` or `analyst` account from your local config file. In VS Code run the same command in the integrated terminal (Java 17 or newer required; tested on 17 and 21).
+
+## Live monitoring and incident response
+
+- **Real events, not just simulated ones.** Every sign-in attempt on the SentinelX login page and on the demo *Nimbus Corp* portal (`http://localhost:8080/portal`) is saved as a **LIVE** event with the real source IP. The detection engine runs immediately, so 5 wrong passwords from one IP within 5 minutes raise a **LIVE brute-force alert** (T1110.001) within seconds.
+- **Admin popup.** Signed-in administrators get a popup on any page as soon as a live attack is detected, with these actions:
+  - **Ignore**: false positive; the alert is resolved.
+  - **Block IP**: for 15 minutes, 1 hour, 24 hours or permanently. The IP can no longer use the portal, the account-recovery pages or the SentinelX login form, and every refused request is logged as a live `UNAUTHORIZED_ACCESS` event.
+  - **Wait for more tries**: the alert stays under investigation and the popup returns, showing how many new attempts arrived.
+  - **Decide later**: hides the popup until something changes.
+- **Only administrators** can respond, block, unblock or read the dev mailbox. Analysts get HTTP 403. Every decision is written to the audit trail.
+- **Blocked IPs** are listed on the Threat Intelligence page, where admins can also block an IP manually or unblock one.
+- Open alerts grow instead of duplicating: further attempts from the same IP are linked to the open alert and its count rises.
+
+### Demo in class
+1. Start the app and sign in as `admin`.
+2. Open `http://<your-laptop-IP>:8080/portal` on a phone on the same Wi-Fi, or `http://localhost:8080/portal` in another browser, and type a wrong password 5 times. The portal account is `employee`, and its password is in your local config file.
+3. Within about 5 seconds the admin popup shows **LIVE ATTACK DETECTED** with the phone's real IP. Choose **Block IP**; the phone now gets "Access blocked".
+4. Unblock it from Threat Intelligence.
+Windows may ask to allow Java through the firewall the first time another device connects; allow it on private networks only.
+
+## Forgot username / forgot password (email)
+
+Both the SentinelX login and the demo portal have **Forgot username?** and **Forgot password?** links.
+- Forgot username emails the username to the account's address.
+- Forgot password emails a **6-digit code**. Codes are stored only as BCrypt hashes, expire after 15 minutes, work once, and allow 5 tries. A user can request at most 3 codes per 15 minutes.
+- The pages never reveal whether an account exists.
+- 5 wrong codes from one IP raise a live **Password Reset Abuse** alert (rule T1110).
+- After a reset, the account owner gets a "your password was changed" email.
+- Users set their recovery email on the **Settings** page, or through `sentinelx.seed.*-email` in the local config.
+
+**Real email (Gmail example).** Turn on 2-Step Verification for the Gmail account, create an **App Password**, then put these lines in `config/sentinelx-local.properties`. The file already contains them, commented out.
+```properties
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=your.address@gmail.com
+spring.mail.password=your-16-character-app-password
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+```
+Restart the app. Settings then shows *Email delivery: SMTP (smtp.gmail.com)*. Until SMTP is configured, emails go to the **dev mailbox** on the Settings page, visible to administrators only, so the flow can still be demonstrated offline.
 
 ## Features
 - **Overview** - DB-driven stats, system status, threat-activity chart, recent alerts/events, rules summary, severity distribution, latest activity; refresh button + auto-refresh.
@@ -93,16 +133,22 @@ All require login. Unauthenticated `/api/**` returns 401, and mutating calls nee
 | GET | `/api/audit`, `/api/audit/actions` | ADMIN only |
 | GET/PUT | `/api/settings` | profile + system / save preferences |
 | GET | `/export/{events,alerts,incidents,audit}.csv` | CSV downloads (audit is ADMIN only) |
+| GET | `/api/alerts/live-pending` | live alerts waiting for an admin decision (used by the popup) |
+| POST | `/api/alerts/{id}/response` | ADMIN: `{action: IGNORE, BLOCK or WATCH, minutes}` |
+| GET/POST | `/api/blocked-ips`, `/api/blocked-ips/{id}/unblock` | ADMIN: list, block manually, unblock |
+| GET | `/api/mailbox` | ADMIN: email delivery mode and dev mailbox |
+| GET/POST | `/portal`, `/portal/login`, `/forgot/username`, `/forgot/password`, `/forgot/reset` | public demo website and account recovery (monitored live) |
 
 ## Testing
 ```powershell
 .\gradlew.bat test
 ```
-48 tests run against an in-memory H2 database (MySQL mode, Flyway disabled, throwaway credentials in `src/test/resources`): the four detections and their negative cases, deduplication, rule toggle/threshold edits, alert lifecycle and auditing, incident workflow, validation, simulated event generation, event search, JPA repositories, valid/invalid login, role restrictions, CSRF enforcement, unauthorized access, dashboard stats, CSV output and escaping.
+63 tests run against an in-memory H2 database (MySQL mode, Flyway disabled, throwaway credentials in `src/test/resources`): the four detections and their negative cases, deduplication, rule toggle/threshold edits, alert lifecycle and auditing, incident workflow, validation, simulated event generation, event search, JPA repositories, valid/invalid login, role restrictions, CSRF enforcement, unauthorized access, dashboard stats, CSV output and escaping; live monitoring (real failed logins on both sites become LIVE alerts, alerts grow instead of duplicating), admin Ignore/Block/Watch and admin-only access, blocked IPs refused and unblocked, and the full forgot-password/username flow (codes, single use, 5-try limit, wrong-code alert, no account enumeration).
 
 ## Limitations
-- Simulation only: no real log ingestion, no external threat feeds, no scanning.
-- Detection runs when simulated events are generated (not on a background schedule).
+- Live monitoring covers sign-in and account-recovery activity on SentinelX and the demo portal only. There is no ingestion of other servers' logs, no external threat feeds, and no scanning.
+- The "different countries" rule (T1078) needs location data, so it only triggers on simulated events.
+- Detection runs on every live sign-in attempt and when simulated events are generated; there is no background schedule.
 - Analytics charts need internet access for the Chart.js CDN script.
 - There is no user-management UI; accounts come from the seed configuration.
 - The Flyway path for an existing database was exercised live on MySQL 8.0. The fresh-database path (V1 then V2) was not run against MySQL.

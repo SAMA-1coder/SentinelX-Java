@@ -46,6 +46,7 @@
       return d.toLocaleString(undefined, { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
     },
     sev(s) { return s ? '<span class="badge sev-' + SX.esc(s) + '">' + SX.esc(s) + '</span>' : '-'; },
+    origin(sim) { return sim ? '<span class="badge sim">SIM</span>' : '<span class="badge live">LIVE</span>'; },
     status(s) { return s ? '<span class="badge st-' + SX.esc(s) + '">' + SX.esc(s) + '</span>' : '-'; },
     loading() { return '<div class="loading"><div class="spinner"></div></div>'; },
     empty(msg, icon) { return '<div class="empty"><div class="big">' + (icon || '&#9711;') + '</div>' + SX.esc(msg) + '</div>'; },

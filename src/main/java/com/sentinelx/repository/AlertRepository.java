@@ -19,6 +19,8 @@ public interface AlertRepository extends JpaRepository<Alert, Long> {
     List<Alert> findBySourceIpOrderByCreatedAtDesc(String ip);
     List<Alert> findByCreatedAtBetweenOrderByCreatedAtAsc(LocalDateTime from, LocalDateTime to);
     boolean existsByRuleIdAndEntityKeyAndStatusNotAndCreatedAtAfter(Long ruleId, String entityKey, String status, LocalDateTime t);
+    Optional<Alert> findFirstByRuleIdAndEntityKeyAndStatusNotAndCreatedAtAfterOrderByCreatedAtDesc(Long ruleId, String entityKey, String status, LocalDateTime t);
+    List<Alert> findByLiveTrueAndStatusNotOrderByCreatedAtDesc(String status);
     long countByRuleId(Long ruleId);
 
     @Query("select a.severity, count(a) from Alert a group by a.severity")

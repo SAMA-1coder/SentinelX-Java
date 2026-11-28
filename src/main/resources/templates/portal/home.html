@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nimbus Corp | Home</title>
+  <link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body>
+<header class="pbar">
+  <div class="plogo">NIMBUS <span>Corp</span></div>
+  <form th:action="@{/portal/logout}" method="post"><button class="pbtn" type="submit" style="width:auto;margin:0;padding:7px 14px">Sign out</button></form>
+</header>
+<main class="pwrap">
+  <div class="pcard phome">
+    <h1 th:text="'Welcome, ' + ${portalName}">Welcome</h1>
+    <p class="sub">You are signed in to the Nimbus Corp employee portal.</p>
+    <div class="pgrid">
+      <div class="ptile"><b>Payslips</b><span>Your latest payslip is ready.</span></div>
+      <div class="ptile"><b>Leave</b><span>12 days of leave remaining.</span></div>
+      <div class="ptile"><b>IT help</b><span>No open tickets.</span></div>
+    </div>
+    <p class="pnote">Demo content. This sign-in was recorded by SentinelX as a live SUCCESSFUL_LOGIN event.</p>
+  </div>
+</main>
+</body>
+</html>

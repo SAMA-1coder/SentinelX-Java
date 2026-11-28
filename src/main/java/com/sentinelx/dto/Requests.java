@@ -1,5 +1,6 @@
 package com.sentinelx.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -32,5 +33,11 @@ public final class Requests {
     public record RuleToggle(boolean enabled) {}
 
     public record Settings(@Size(max = 100) String displayName, @NotNull @Min(2) @Max(300) Integer refreshIntervalSeconds,
-                           @NotBlank @Pattern(regexp = "dark|midnight|crimson") String theme) {}
+                           @NotBlank @Pattern(regexp = "dark|midnight|crimson") String theme,
+                           @Email @Size(max = 190) String email) {}
+
+    /** Admin response to a live alert: IGNORE, BLOCK or WATCH; minutes applies to BLOCK (0 or null = permanent). */
+    public record Respond(@NotBlank String action, @Min(0) @Max(525600) Integer minutes) {}
+
+    public record BlockIp(@NotBlank @Size(max = 64) String ip, @Min(0) @Max(525600) Integer minutes, @Size(max = 250) String reason) {}
 }

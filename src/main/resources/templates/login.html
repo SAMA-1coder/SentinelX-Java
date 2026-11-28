@@ -14,6 +14,8 @@
 
     <div class="alert-box err" th:if="${param.error}" role="alert">Invalid username or password. Please try again.</div>
     <div class="alert-box ok" th:if="${param.logout}" role="status">You have been signed out.</div>
+    <div class="alert-box ok" th:if="${param.reset}" role="status">Your password was changed. Please sign in.</div>
+    <div class="alert-box err" th:if="${param.blocked}" role="alert">Sign-in from your network address is blocked by the security team.</div>
 
     <form th:action="@{/login}" method="post" autocomplete="on">
       <label for="username">Username</label>
@@ -22,8 +24,12 @@
       <input id="password" name="password" type="password" required autocomplete="current-password" maxlength="200">
       <button class="btn primary" type="submit">Sign in</button>
     </form>
-    <div class="status-line"><span class="dot ok"></span>Monitoring simulation online</div>
-    <div class="foot-note">Educational SOC simulation &middot; no external threat feeds</div>
+    <div class="status-line" style="justify-content:space-between">
+      <a th:href="@{/forgot/username(realm='SOC')}">Forgot username?</a>
+      <a th:href="@{/forgot/password(realm='SOC')}">Forgot password?</a>
+    </div>
+    <div class="status-line"><span class="dot ok"></span>Live monitoring online</div>
+    <div class="foot-note">Real sign-in attempts are monitored live &middot; <a th:href="@{/portal}">open the demo company portal</a></div>
   </main>
 </body>
 </html>

@@ -20,7 +20,7 @@
       '<tr><td class="muted">Mode</td><td><span class="badge sim">' + SX.esc(sys.mode) + '</span></td></tr></tbody></table>';
 
     $('recentAlerts').innerHTML = d.recentAlerts.length ? '<table><thead><tr><th>Alert</th><th>Severity</th><th>Source IP</th><th>Status</th><th>Time</th></tr></thead><tbody>' +
-      d.recentAlerts.map(a => '<tr class="click" onclick="location.href=\'/alerts?open=' + a.id + '\'"><td>' + SX.esc(a.title) + '<div class="muted mono">' + SX.esc(a.mitreId) + '</div></td><td>' + SX.sev(a.severity) +
+      d.recentAlerts.map(a => '<tr class="click" onclick="location.href=\'/alerts?open=' + a.id + '\'"><td>' + SX.esc(a.title) + (a.live ? ' <span class="badge live">LIVE</span>' : '') + '<div class="muted mono">' + SX.esc(a.mitreId) + '</div></td><td>' + SX.sev(a.severity) +
         '</td><td class="mono">' + SX.esc(a.sourceIp) + '</td><td>' + SX.status(a.status) + '</td><td class="muted">' + SX.time(a.createdAt) + '</td></tr>').join('') + '</tbody></table>'
       : SX.empty('No alerts yet. Generate simulated events to trigger detections.', '&#9888;');
 
@@ -30,7 +30,7 @@
     $('activity').innerHTML = d.latestActivity.length ? d.latestActivity.map(a => '<div class="note"><b>' + SX.esc(a.action) + '</b> <span class="muted">by ' + SX.esc(a.username) + '</span><div class="muted">' + SX.esc(a.details) + '</div><div class="muted mono">' + SX.time(a.createdAt) + '</div></div>').join('') : SX.empty('No activity yet');
 
     $('recentEvents').innerHTML = d.recentEvents.length ? '<table><thead><tr><th>Time</th><th>Type</th><th>Severity</th><th>Source IP</th><th>User</th><th>Country</th></tr></thead><tbody>' +
-      d.recentEvents.map(e => '<tr><td class="muted">' + SX.time(e.createdAt) + '</td><td class="mono">' + SX.esc(e.eventType) + (e.simulated ? ' <span class="badge sim">SIM</span>' : '') + '</td><td>' + SX.sev(e.severity) +
+      d.recentEvents.map(e => '<tr><td class="muted">' + SX.time(e.createdAt) + '</td><td class="mono">' + SX.esc(e.eventType) + ' ' + SX.origin(e.simulated) + '</td><td>' + SX.sev(e.severity) +
         '</td><td class="mono">' + SX.esc(e.sourceIp) + '</td><td>' + SX.esc(e.username || '-') + '</td><td>' + SX.esc(e.country || '-') + '</td></tr>').join('') + '</tbody></table>'
       : SX.empty('No events recorded yet.', '&#8801;');
 

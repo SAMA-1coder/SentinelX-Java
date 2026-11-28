@@ -59,6 +59,8 @@ public class DetectionEngine {
         detectors.put("T1562.004", (r, since) -> groupByIp(FIREWALL_BLOCKED, r, since, "firewall blocks"));
         // R4: N suspicious endpoint executions from the same IP
         detectors.put("T1204.002", (r, since) -> groupByIp(SUSPICIOUS_ENDPOINT, r, since, "suspicious endpoint events"));
+        // R5: N wrong password-reset codes from the same IP
+        detectors.put("T1110", (r, since) -> groupByIp(FAILED_PASSWORD_RESET, r, since, "wrong password-reset codes"));
     }
 
     private List<Finding> groupByIp(String type, DetectionRule rule, LocalDateTime since, String label) {
@@ -104,9 +106,12 @@ public class DetectionEngine {
             if (d == null || rule.getThresholdCount() <= 0 || rule.getTimeWindowMinutes() <= 0) continue;
             LocalDateTime since = now.minusMinutes(rule.getTimeWindowMinutes());
             for (Finding f : d.detect(rule, since)) {
-                if (alerts.existsByRuleIdAndEntityKeyAndStatusNotAndCreatedAtAfter(rule.getId(), f.entityKey(), RESOLVED, since)) {
-                    continue; // deduplicated within the rule window
+                var open = alerts.findFirstByRuleIdAndEntityKeyAndStatusNotAndCreatedAtAfterOrderByCreatedAtDesc(rule.getId(), f.entityKey(), RESOLVED, since);
+                if (open.isPresent()) {
+                    addNewEvents(open.get(), f); // deduplicated: the open alert grows instead of a new alert
+                    continue;
                 }
+                boolean live = f.events().stream().anyMatch(e -> !e.isSimulated());
                 Alert a = new Alert();
                 a.setRuleId(rule.getId());
                 a.setTitle(rule.getRuleName() + " - " + (f.username() != null ? f.username() : f.ip()));
@@ -117,16 +122,35 @@ public class DetectionEngine {
                 a.setStatus(OPEN);
                 a.setEntityKey(f.entityKey());
                 a.setEventCount(f.events().size());
-                a.setDescription("[Simulated detection] " + f.detail());
+                a.setLive(live);
+                a.setDescription((live ? "[LIVE detection] " : "[Simulated detection] ") + f.detail());
                 a = alerts.save(a);
                 final Long alertId = a.getId();
                 alertEvents.saveAll(f.events().stream().map(e -> new AlertEvent(alertId, e.getId())).toList());
                 rule.setLastTriggeredAt(LocalDateTime.now());
                 rules.save(rule);
-                audit.log("system", "ALERT_CREATED", "Rule " + rule.getMitreId() + " raised alert #" + alertId + ": " + f.detail());
+                audit.log("system", "ALERT_CREATED", "Rule " + rule.getMitreId() + " raised " + (live ? "LIVE " : "") + "alert #" + alertId + ": " + f.detail());
                 created.add(a);
             }
         }
         return created;
+    }
+
+    /** Links events that are not yet on the open alert and refreshes its count, so watched alerts show new attempts. */
+    private void addNewEvents(Alert a, Finding f) {
+        boolean changed = false;
+        for (SecurityEvent e : f.events()) {
+            AlertEvent.Key key = new AlertEvent.Key(a.getId(), e.getId());
+            if (!alertEvents.existsById(key)) {
+                alertEvents.save(new AlertEvent(a.getId(), e.getId()));
+                changed = true;
+                if (!e.isSimulated()) a.setLive(true);
+            }
+        }
+        if (changed) {
+            a.setEventCount(alertEvents.findByAlertId(a.getId()).size());
+            a.setDescription((a.isLive() ? "[LIVE detection] " : "[Simulated detection] ") + f.detail());
+            alerts.save(a);
+        }
     }
 }

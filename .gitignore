@@ -37,5 +37,6 @@ out/
 .vscode/
 
 ### SentinelX local secrets ###
-config/
+# leading slash: only the top-level secrets folder, NOT the Java package .../sentinelx/config/
+/config/
 *.local.properties

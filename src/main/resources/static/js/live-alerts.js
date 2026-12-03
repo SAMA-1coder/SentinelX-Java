@@ -30,8 +30,8 @@
       '<dt>MITRE ATT&amp;CK</dt><dd class="mono">' + SX.esc(a.mitreId) + '</dd>' +
       '<dt>First seen</dt><dd>' + SX.time(a.createdAt) + '</dd>' +
       '<dt>What happened</dt><dd>' + SX.esc(a.description) + '</dd></dl>' +
-      (evs.length ? '<div class="table-wrap mt"><table><thead><tr><th>Time</th><th>Type</th><th>Username tried</th></tr></thead><tbody>' +
-        evs.map(e => '<tr><td class="muted">' + SX.time(e.createdAt) + '</td><td class="mono">' + SX.esc(e.eventType) + '</td><td>' + SX.esc(e.username || '-') + '</td></tr>').join('') +
+      (evs.length ? '<div class="table-wrap mt"><table><thead><tr><th>Time</th><th>Type</th><th>Username / detail</th></tr></thead><tbody>' +
+        evs.map(e => '<tr><td class="muted">' + SX.time(e.createdAt) + '</td><td class="mono">' + SX.esc(e.eventType) + '</td><td>' + SX.esc(e.username || String(e.description || '-').replace('[LIVE] ', '')) + '</td></tr>').join('') +
         '</tbody></table></div>' : '') +
       (own ? '<div class="sim-banner mt">This is your own IP address. If you block it, nobody can sign in from this computer until the block ends. You stay signed in and can unblock it from Threat Intelligence.</div>' : '') +
       '<div class="live-actions mt">' +

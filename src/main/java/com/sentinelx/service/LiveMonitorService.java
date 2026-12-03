@@ -67,6 +67,32 @@ public class LiveMonitorService {
         save(UNAUTHORIZED_ACCESS, ip, null, "HIGH", "Request from blocked IP refused on " + siteName(realm) + " (" + path + ")");
     }
 
+    private static String shorten(String s) {
+        String c = clean(s);
+        return c == null ? "(empty)" : c;
+    }
+
+    /** Records an SQL injection attempt typed into one of our forms and runs detection. */
+    @Transactional
+    public void recordSqlInjection(String realm, String ip, String field, String payload) {
+        save(SQL_INJECTION, ip, null, "HIGH", "SQL injection attempt on " + siteName(realm) + " in field '" + shorten(field) + "': " + shorten(payload));
+        engine.runAll();
+    }
+
+    /** Records a script injection (XSS) attempt and runs detection. */
+    @Transactional
+    public void recordXss(String realm, String ip, String field, String payload) {
+        save(XSS_ATTEMPT, ip, null, "MEDIUM", "Script injection attempt on " + siteName(realm) + " in field '" + shorten(field) + "': " + shorten(payload));
+        engine.runAll();
+    }
+
+    /** Records a request for a sensitive address and runs detection. */
+    @Transactional
+    public void recordPathProbe(String realm, String ip, String path) {
+        save(PATH_PROBE, ip, null, "MEDIUM", "Probe for sensitive path " + shorten(path) + " on " + siteName(realm));
+        engine.runAll();
+    }
+
     /** Records a wrong password-reset code and runs detection. */
     @Transactional
     public void recordResetFailure(String realm, String ip) {

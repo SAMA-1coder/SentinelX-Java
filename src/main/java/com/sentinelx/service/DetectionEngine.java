@@ -61,6 +61,13 @@ public class DetectionEngine {
         detectors.put("T1204.002", (r, since) -> groupByIp(SUSPICIOUS_ENDPOINT, r, since, "suspicious endpoint events"));
         // R5: N wrong password-reset codes from the same IP
         detectors.put("T1110", (r, since) -> groupByIp(FAILED_PASSWORD_RESET, r, since, "wrong password-reset codes"));
+        // R6-R7: injection payloads typed into our forms
+        detectors.put("T1190", (r, since) -> groupByIp(SQL_INJECTION, r, since, "SQL injection attempt(s)"));
+        detectors.put("T1059.007", (r, since) -> groupByIp(XSS_ATTEMPT, r, since, "script injection attempt(s)"));
+        // R8: failed logins for many different usernames from the same IP
+        detectors.put("T1110.003", this::passwordSpraying);
+        // R9: requests for sensitive paths from the same IP
+        detectors.put("T1595.003", (r, since) -> groupByIp(PATH_PROBE, r, since, "requests for sensitive paths"));
     }
 
     private List<Finding> groupByIp(String type, DetectionRule rule, LocalDateTime since, String label) {
@@ -71,6 +78,22 @@ public class DetectionEngine {
         byIp.forEach((ip, list) -> {
             if (list.size() >= rule.getThresholdCount()) {
                 out.add(new Finding("ip:" + ip, ip, null, list, list.size() + " " + label + " from " + ip
+                        + " within " + rule.getTimeWindowMinutes() + " min"));
+            }
+        });
+        return out;
+    }
+
+    /** The threshold counts different usernames, not attempts. */
+    private List<Finding> passwordSpraying(DetectionRule rule, LocalDateTime since) {
+        List<Finding> out = new ArrayList<>();
+        Map<String, List<SecurityEvent>> byIp = events.findByEventTypeAndCreatedAtAfterOrderByCreatedAtAsc(FAILED_LOGIN, since)
+                .stream().filter(e -> e.getSourceIp() != null && e.getUsername() != null)
+                .collect(Collectors.groupingBy(SecurityEvent::getSourceIp, LinkedHashMap::new, Collectors.toList()));
+        byIp.forEach((ip, list) -> {
+            long names = list.stream().map(e -> e.getUsername().toLowerCase()).distinct().count();
+            if (names >= rule.getThresholdCount()) {
+                out.add(new Finding("ip:" + ip, ip, null, list, "Failed logins for " + names + " different usernames from " + ip
                         + " within " + rule.getTimeWindowMinutes() + " min"));
             }
         });

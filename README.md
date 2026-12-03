@@ -59,6 +59,18 @@ Open http://localhost:8080 and sign in with the `admin` or `analyst` account fro
 - **Blocked IPs** are listed on the Threat Intelligence page, where admins can also block an IP manually or unblock one.
 - Open alerts grow instead of duplicating: further attempts from the same IP are linked to the open alert and its count rises.
 
+### Attacks detected live
+| Attack | How to demo it (only on your own SentinelX) | Rule fires at | MITRE |
+|---|---|---|---|
+| Brute force | wrong password 5 times on `/portal` | 5 in 5 min | T1110.001 |
+| Password spraying | wrong password for 4 **different** usernames | 4 usernames in 5 min | T1110.003 |
+| SQL injection | type `' OR '1'='1` in the username box | 1 attempt | T1190 |
+| Script injection (XSS) | type `<script>alert(1)</script>` in the username box | 1 attempt | T1059.007 |
+| Sensitive path scanning | open `/.env`, `/wp-admin`, `/backup.zip` | 3 in 2 min | T1595.003 |
+| Password-reset abuse | enter a wrong reset code 5 times | 5 in 10 min | T1110 |
+
+Injection detection is simple pattern matching on the form fields of the portal, login and recovery pages; passwords, reset codes and CSRF tokens are never inspected or stored. The application is not vulnerable to these payloads (JPA uses parameterised queries and pages escape output); SentinelX detects the *attempt*. It is not a web application firewall and a determined attacker could evade it.
+
 ### Demo in class
 1. Start the app and sign in as `admin`.
 2. Open `http://<your-laptop-IP>:8080/portal` on a phone on the same Wi-Fi, or `http://localhost:8080/portal` in another browser, and type a wrong password 5 times. The portal account is `employee`, and its password is in your local config file.
@@ -143,7 +155,7 @@ All require login. Unauthenticated `/api/**` returns 401, and mutating calls nee
 ```powershell
 .\gradlew.bat test
 ```
-63 tests run against an in-memory H2 database (MySQL mode, Flyway disabled, throwaway credentials in `src/test/resources`): the four detections and their negative cases, deduplication, rule toggle/threshold edits, alert lifecycle and auditing, incident workflow, validation, simulated event generation, event search, JPA repositories, valid/invalid login, role restrictions, CSRF enforcement, unauthorized access, dashboard stats, CSV output and escaping; live monitoring (real failed logins on both sites become LIVE alerts, alerts grow instead of duplicating), admin Ignore/Block/Watch and admin-only access, blocked IPs refused and unblocked, and the full forgot-password/username flow (codes, single use, 5-try limit, wrong-code alert, no account enumeration).
+71 tests run against an in-memory H2 database (MySQL mode, Flyway disabled, throwaway credentials in `src/test/resources`): the four detections and their negative cases, deduplication, rule toggle/threshold edits, alert lifecycle and auditing, incident workflow, validation, simulated event generation, event search, JPA repositories, valid/invalid login, role restrictions, CSRF enforcement, unauthorized access, dashboard stats, CSV output and escaping; SQL injection, XSS, password spraying and path scanning detection (including no false alarms on normal names and passwords never being inspected); live monitoring (real failed logins on both sites become LIVE alerts, alerts grow instead of duplicating), admin Ignore/Block/Watch and admin-only access, blocked IPs refused and unblocked, and the full forgot-password/username flow (codes, single use, 5-try limit, wrong-code alert, no account enumeration).
 
 ## Limitations
 - Live monitoring covers sign-in and account-recovery activity on SentinelX and the demo portal only. There is no ingestion of other servers' logs, no external threat feeds, and no scanning.

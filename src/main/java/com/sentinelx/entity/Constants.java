@@ -14,13 +14,17 @@ public final class Constants {
     public static final String SUSPICIOUS_NETWORK = "SUSPICIOUS_NETWORK_ACTIVITY";
 
     public static final String FAILED_PASSWORD_RESET = "FAILED_PASSWORD_RESET";
+    public static final String SQL_INJECTION = "SQL_INJECTION_ATTEMPT";
+    public static final String XSS_ATTEMPT = "XSS_ATTEMPT";
+    public static final String PATH_PROBE = "SENSITIVE_PATH_PROBE";
 
     /** Types the simulator can generate. */
     public static final List<String> EVENT_TYPES = List.of(FAILED_LOGIN, SUCCESSFUL_LOGIN, FIREWALL_BLOCKED,
             SUSPICIOUS_ENDPOINT, UNAUTHORIZED_ACCESS, SUSPICIOUS_NETWORK);
     /** Every type that can appear in the event stream (simulated or live). */
     public static final List<String> ALL_EVENT_TYPES = List.of(FAILED_LOGIN, SUCCESSFUL_LOGIN, FIREWALL_BLOCKED,
-            SUSPICIOUS_ENDPOINT, UNAUTHORIZED_ACCESS, SUSPICIOUS_NETWORK, FAILED_PASSWORD_RESET);
+            SUSPICIOUS_ENDPOINT, UNAUTHORIZED_ACCESS, SUSPICIOUS_NETWORK, FAILED_PASSWORD_RESET,
+            SQL_INJECTION, XSS_ATTEMPT, PATH_PROBE);
 
     /** Login realms watched by live monitoring. */
     public static final String REALM_SOC = "SOC";
